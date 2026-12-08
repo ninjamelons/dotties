@@ -512,7 +512,7 @@ vim.lsp.config("java_language_server", {
 })
 vim.lsp.config("gopls", {
   capabilities = capabilities,
-  filetypes = { 'go', 'golang' }
+  filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' }
 })
 vim.lsp.config("r_language_server", {
   capabilities = capabilities,
@@ -669,7 +669,7 @@ vim.api.nvim_set_keymap("n", "<F2>", ":lua require'dap'.repl.open()<CR><C-w>j", 
 -- https://www.arthurkoziel.com/json-schemas-in-neovim/
 vim.lsp.config("helm_ls", {
   capabilities = capabilities,
-  filetypes = { 'yaml', 'yml' }
+  filetypes = { 'yaml' }
 })
 
 -- https://www.npmjs.com/package/fastly-vcl-lsp
@@ -687,6 +687,7 @@ vim.lsp.config("fastly_vcl_lsp", {
   filetypes = { 'vcl' }
 })
 vim.lsp.enable({
+  "gopls",
   "fastly_vcl_lsp",
   "helm_ls",
   "gdscript",
@@ -696,7 +697,6 @@ vim.lsp.enable({
   "pyright",
   "kotlin_language_server",
   "java_language_server",
-  "gopls",
   "r_language_server",
   "roslyn_ls",
 })
