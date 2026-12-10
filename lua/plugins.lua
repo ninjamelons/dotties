@@ -79,7 +79,23 @@ vim.api.nvim_create_autocmd({"BufEnter"}, {
 })
 
 -- Misc Plugins
-require('fzf-lua').register_ui_select()
+local FzfLua = require('fzf-lua')
+FzfLua.register_ui_select()
+FzfLua.setup({
+  actions = {
+    files = {
+      ["enter"]       = FzfLua.actions.file_edit_or_qf,
+      ["ctrl-s"]      = FzfLua.actions.file_split,
+      ["ctrl-v"]      = FzfLua.actions.file_vsplit,
+      ["ctrl-t"]      = FzfLua.actions.file_tabedit,
+      ["ctrl-alt-q"]       = FzfLua.actions.file_sel_to_qf,
+      ["ctrl-alt-Q"]       = FzfLua.actions.file_sel_to_ll,
+      ["ctrl-alt-i"]       = FzfLua.actions.toggle_ignore,
+      ["ctrl-alt-h"]       = FzfLua.actions.toggle_hidden,
+      ["ctrl-alt-f"]       = FzfLua.actions.toggle_follow,
+    }
+  }
+})
 require("CopilotChat").setup({
   model = "claude-opus-5.5",
   trusted_tools = {
@@ -510,9 +526,19 @@ vim.lsp.config("java_language_server", {
   filetypes = { 'java' },
   cmd = { vim.fn.expand('~') .. '/Repos/java-language-server/dist/lang_server_linux.sh' }
 })
+local gopls_root_dir = vim.lsp.config.gopls and vim.lsp.config.gopls.root_dir
 vim.lsp.config("gopls", {
   capabilities = capabilities,
-  filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' }
+  filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' },
+  root_dir = function(bufnr, on_dir)
+    if vim.api.nvim_buf_get_name(bufnr):match('^%a[%w+.-]*://') then
+      return -- diffview://, fugitive://, ... have no file:// URI
+    end
+    if type(gopls_root_dir) == 'function' then
+      return gopls_root_dir(bufnr, on_dir)
+    end
+    on_dir(vim.fs.root(bufnr, { 'go.work', 'go.mod', '.git' }))
+  end,
 })
 vim.lsp.config("r_language_server", {
   capabilities = capabilities,
